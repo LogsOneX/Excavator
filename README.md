@@ -2,10 +2,6 @@
 
 Excavator adalah ekstensi desktop untuk Chrome, Brave, dan Firefox. Ekstensi membaca daftar anggota yang tersedia di WhatsApp Web, mengumpulkan nomor yang ditampilkan, dan mencatat nama grup, nama kontak, serta peran Admin atau Member. Seluruh pemrosesan berlangsung di browser Anda.
 
-![Popup Excavator dengan data simulasi](docs/images/popup.png)
-
-_Pratinjau menggunakan data simulasi._
-
 ## Fitur
 
 - **Pemindaian otomatis:** membuka daftar lengkap yang dikenali, menggulir daftar, dan mencoba membaca Info kontak untuk anggota yang hanya menampilkan nama.
