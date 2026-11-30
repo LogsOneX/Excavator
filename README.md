@@ -1,7 +1,5 @@
 # Excavator
 
-**Ekspor anggota grup WhatsApp Web ke CSV atau TXT, tanpa ekspor chat.**
-
 Excavator adalah ekstensi desktop untuk Chrome, Brave, dan Firefox. Ekstensi membaca daftar anggota yang tersedia di WhatsApp Web, mengumpulkan nomor yang ditampilkan, dan mencatat nama grup, nama kontak, serta peran Admin atau Member. Seluruh pemrosesan berlangsung di browser Anda.
 
 ![Popup Excavator dengan data simulasi](docs/images/popup.png)
