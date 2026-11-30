@@ -1,0 +1,57 @@
+name: Laporan bug
+description: Laporkan kegagalan pemindaian, ekspor, atau antarmuka.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sertakan data contoh agar masalah dapat direproduksi. Jangan unggah nama grup asli, nama kontak, nomor WhatsApp, isi chat, atau data sesi akun. Jika menyertakan screenshot, samarkan data tersebut terlebih dahulu.
+  - type: input
+    id: version
+    attributes:
+      label: Versi ekstensi
+      description: Lihat versi pada popup atau halaman pengelolaan ekstensi.
+      placeholder: "1.8.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Brave
+        - Chrome
+        - Firefox
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versi browser dan sistem operasi
+      placeholder: "Brave 1.x / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Langkah reproduksi
+      description: Jelaskan panel WhatsApp yang terbuka dan tindakan sebelum masalah muncul. Gunakan nama grup atau kontak contoh.
+      placeholder: |
+        1. Buka Info grup dengan ... anggota.
+        2. Klik START.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Hasil aktual dan hasil yang diharapkan
+      placeholder: "Pemindaian berhenti pada 9/370 anggota. Saya mengharapkan pemindaian berlanjut sampai akhir daftar."
+    validations:
+      required: true
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: Diagnosis
+      description: Opsional. Buka menu alat pada popup lalu pilih Salin diagnosis. Periksa isinya sebelum ditempel; diagnosis tidak perlu memuat nama atau nomor asli.
+      render: json

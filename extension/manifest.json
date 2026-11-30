@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Excavator — Export Nomor Grup",
+  "version": "1.8.0",
+  "description": "Ekspor nomor yang terlihat di daftar anggota grup WhatsApp Web, langsung ke CSV tanpa ekspor chat.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Excavator — Export Nomor Grup",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}

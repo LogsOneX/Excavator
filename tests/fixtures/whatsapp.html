@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><title>WhatsApp — test fixture</title>
+  <style>
+    body {
+      font: 16px system-ui;
+      background: #eee;
+    }
+    #main {
+      float: left;
+      width: 50%;
+    }
+    header {
+      padding: 20px;
+    }
+    [role="dialog"] {
+      float: right;
+      width: 380px;
+      background: white;
+      padding: 20px;
+    }
+    #participants {
+      height: 320px;
+      overflow-y: auto;
+      position: relative;
+    }
+    .spacer {
+      position: relative;
+    }
+    [role="listitem"] {
+      box-sizing: border-box;
+      height: 64px;
+      position: absolute;
+      left: 0;
+      right: 0;
+      padding: 9px;
+      border-bottom: 1px solid #ddd;
+    }
+    [data-testid="cell-frame-secondary"] {
+      font-size: 11px;
+      color: #777;
+    }
+  </style>
+  <div id="main">
+    <header>
+      <span title="Komunitas Contoh" dir="auto">Komunitas Contoh</span>
+    </header>
+    <div role="log">
+      <div data-pre-plain-text="Pesan">
+        Nomor di chat ini tidak boleh diekspor: +6289999999999
+      </div>
+    </div>
+  </div>
+  <div role="dialog" aria-label="Anggota grup">
+    <h2>Anggota grup</h2>
+    <div id="participants"><div class="spacer" id="spacer"></div></div>
+  </div>
+  <script>
+    const list = document.getElementById("participants"),
+      spacer = document.getElementById("spacer");
+    const members = Array.from({ length: 28 }, (_, i) => ({
+      phone: "+628123450" + String(i).padStart(3, "0"),
+      name: "Anggota " + (i + 1),
+    }));
+    members[2] = { phone: members[0].phone, name: "Duplikat" };
+    members[4] = {
+      phone: "",
+      name: "Budi Tersimpan",
+      savedPhone: "+628123450004",
+    };
+    members[7] = {
+      phone: "",
+      name: "Budi Tersimpan",
+      savedPhone: "+628123450007",
+    };
+    members[9] = { phone: "", name: "Nomor pribadi", savedPhone: "" };
+    members[6].name = '=HYPERLINK("example")';
+    members[8].name = "<img src=x onerror=alert(1)>";
+    spacer.style.height = members.length * 64 + "px";
+    function render() {
+      spacer.replaceChildren();
+      const first = Math.max(0, Math.floor(list.scrollTop / 64) - 1);
+      for (let i = first; i < Math.min(members.length, first + 8); i++) {
+        const row = document.createElement("div");
+        row.role = "listitem";
+        row.setAttribute("aria-posinset", String(i + 1));
+        row.style.top = i * 64 + "px";
+        const primary = document.createElement("div");
+        primary.dataset.testid = "cell-frame-title";
+        const number = document.createElement("span");
+        number.dir = "auto";
+        number.title = number.textContent = members[i].phone || members[i].name;
+        primary.append(number);
+        const name = document.createElement("span");
+        name.dataset.testid = "pushname";
+        name.textContent = "~ " + members[i].name;
+        const about = document.createElement("div");
+        about.dataset.testid = "cell-frame-secondary";
+        about.textContent = "About: +6287777777777";
+        row.append(primary, name, about);
+        if ([0, 3, 4].includes(i)) {
+          const admin = document.createElement("span");
+          admin.textContent = "Group admin";
+          row.append(admin);
+        }
+        if (!members[i].phone) row.addEventListener("click", () => showMenu(i));
+        spacer.append(row);
+      }
+    }
+    list.addEventListener("scroll", render);
+    function showMenu(index) {
+      const menu = document.createElement("div");
+      menu.role = "menu";
+      const view = document.createElement("button");
+      view.role = "menuitem";
+      view.textContent = "View " + members[index].name;
+      view.onclick = () => {
+        menu.remove();
+        document.querySelector('[role="dialog"]').hidden = true;
+        const panel = document.createElement("aside");
+        panel.dataset.testid = "contact-info-drawer";
+        panel.innerHTML =
+          '<header><h1>Contact info</h1><button aria-label="Back">Back</button></header><section data-testid="contact-info-header"><h2 data-testid="contact-info-name"></h2><span data-testid="contact-info-phone"></span></section><section data-testid="contact-about"><h3>About</h3><span>+6287777777777</span></section>';
+        panel.querySelector("h2").textContent = members[index].name;
+        panel.querySelector('[data-testid="contact-info-phone"]').textContent =
+          members[index].savedPhone;
+        panel.querySelector("button").onclick = () => {
+          panel.remove();
+          document.querySelector('[role="dialog"]').hidden = false;
+          render();
+        };
+        document.body.append(panel);
+      };
+      menu.append(view);
+      document.body.append(menu);
+    }
+    render();
+  </script>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" />
+  <title>WhatsApp — adaptive member regression</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 14px sans-serif;
+      background: #e8efec;
+    }
+    #main {
+      width: 42%;
+      padding: 16px;
+    }
+    .decoy {
+      height: 100px;
+      overflow-y: auto;
+    }
+    .decoy > div {
+      height: 900px;
+    }
+    #outer-shell {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      height: calc(100vh - 24px);
+      width: 440px;
+      overflow-y: auto;
+      background: #fff;
+      padding: 14px;
+    }
+    #outer-spacer {
+      height: 600px;
+    }
+    #member-pane {
+      background: white;
+      border: 1px solid #9ba;
+    }
+    #member-pane header {
+      padding: 12px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .layout-wrap {
+      min-width: 0;
+    }
+    .participant-scroll {
+      overflow-y: auto;
+      overflow-anchor: none;
+      position: relative;
+    }
+    .stage {
+      position: relative;
+    }
+    .person {
+      position: absolute;
+      left: 0;
+      right: 0;
+      padding: 4px 8px;
+      border-bottom: 1px solid #ddd;
+      overflow: hidden;
+    }
+    [data-testid="cell-frame-container"] {
+      display: flex;
+      gap: 8px;
+    }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      background: #aab;
+      border-radius: 50%;
+      flex: none;
+    }
+    .identity {
+      min-width: 0;
+      flex: 1;
+    }
+    .primary {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .name {
+      max-width: 170px;
+      height: 18px;
+      overflow-y: auto;
+      white-space: nowrap;
+    }
+    .name::after {
+      content: "";
+      display: block;
+      height: 60px;
+    }
+    [data-testid="group-admin-marker"] {
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    [data-testid="cell-frame-secondary"] {
+      font-size: 12px;
+    }
+    [data-testid="participant-about"] {
+      font-size: 9px;
+      color: #777;
+    }
+    #loading {
+      padding: 20px;
+    }
+  </style>
+  <div id="main">
+    <header>
+      <span title="Adaptive Group" dir="auto">Adaptive Group</span>
+    </header>
+    <div role="log">
+      <span data-pre-plain-text="message">+6289999999999</span>
+    </div>
+    <div class="decoy" id="sidebar-scroll">
+      <div>Unrelated scrollable chat list</div>
+    </div>
+  </div>
+  <div id="outer-shell">
+    <div role="dialog" aria-label="Participants" id="member-pane">
+      <header>
+        <h2>Participants</h2>
+        <div>36 members</div>
+      </header>
+      <div class="layout-wrap">
+        <div class="layout-wrap" id="list-host"></div>
+      </div>
+    </div>
+    <div id="outer-spacer">Unrelated panel controls</div>
+  </div>
+  <script>
+    const scenario =
+      new URL(location.href).searchParams.get("scenario") || "tiny";
+    const configs = {
+      tiny: { height: 120, width: 350, delay: 0 },
+      large: { height: 700, width: 640, delay: 0 },
+      delayed: { height: 240, width: 420, delay: 950 },
+      replacement: { height: 186, width: 510, delay: 0, replace: true },
+    };
+    const config = configs[scenario];
+    if (!config)
+      throw new Error("Unknown adaptive fixture scenario: " + scenario);
+    const uniqueCount = 36;
+    const positions = Array.from({ length: uniqueCount }, (_, index) => index);
+    positions.splice(18, 0, 17);
+    positions.splice(30, 0, 28);
+    const heights = positions.map(
+      (_, index) => [48, 94, 59, 71, 53, 86][index % 6],
+    );
+    const offsets = [];
+    let totalHeight = 0;
+    heights.forEach((height) => {
+      offsets.push(totalHeight);
+      totalHeight += height;
+    });
+    const shell = document.querySelector("#outer-shell");
+    shell.style.width = config.width + "px";
+    if (scenario === "large") {
+      shell.style.left = "16px";
+      shell.style.right = "auto";
+      document.querySelector("#main").style.marginLeft = "700px";
+    }
+    if (scenario === "delayed") {
+      shell.style.right = "16%";
+      document
+        .querySelector("#member-pane")
+        .setAttribute("aria-label", "Anggota");
+      document.querySelector("h2").textContent = "Anggota";
+    }
+    const title = document.querySelector("#main header span");
+    title.title = title.textContent = "Adaptive Group " + scenario;
+    const metrics = (window.__adaptiveMetrics = {
+      scrollEvents: 0,
+      replacements: 0,
+      delayedRenders: 0,
+      decoyScrollEvents: 0,
+      renderedPositions: [],
+    });
+    window.__adaptiveCount = uniqueCount;
+    window.__adaptiveAdminCount = 6;
+    window.__adaptiveScenario = scenario;
+    const renderedPositions = new Set();
+    document
+      .querySelectorAll("#sidebar-scroll, #outer-shell")
+      .forEach((node) => {
+        node.addEventListener("scroll", (event) => {
+          if (event.target === node) metrics.decoyScrollEvents++;
+        });
+      });
+    const host = document.querySelector("#list-host");
+    let list,
+      stage,
+      pending = null,
+      replaced = false;
+    function phone(index) {
+      return "+62 871-9000-" + String(index + 1).padStart(4, "0");
+    }
+    function makeList(top = 0) {
+      const next = document.createElement("div");
+      next.className = "participant-scroll";
+      next.role = "list";
+      next.style.height = config.height + "px";
+      const nextStage = document.createElement("div");
+      nextStage.className = "stage";
+      nextStage.style.height = totalHeight + "px";
+      next.append(nextStage);
+      host.replaceChildren(next);
+      list = next;
+      stage = nextStage;
+      next.scrollTop = top;
+      next.addEventListener("scroll", () => handleScroll(next));
+      render(next);
+    }
+    function render(owner) {
+      if (owner !== list) return;
+      stage.replaceChildren();
+      const top = list.scrollTop;
+      for (let position = 0; position < positions.length; position++) {
+        if (offsets[position] + heights[position] <= top) continue;
+        if (offsets[position] >= top + config.height) break;
+        renderedPositions.add(position);
+        const index = positions[position];
+        const row = document.createElement("div");
+        row.className = "person";
+        row.role = "listitem";
+        row.dataset.testid = "list-item-" + (position + 1);
+        row.setAttribute("aria-posinset", String(position + 1));
+        row.style.top = offsets[position] + "px";
+        row.style.height = heights[position] + "px";
+        row.innerHTML =
+          '<div role="button"><div data-testid="cell-frame-container"><div class="avatar"></div><div class="identity"><div class="primary" role="gridcell"><div data-testid="cell-frame-title"><div class="name"><span dir="auto" title="~Anggota ' +
+          (index + 1) +
+          '">~Anggota ' +
+          (index + 1) +
+          '</span></div></div><div data-testid="cell-frame-primary-detail">' +
+          (index % 6 === 0
+            ? '<span data-testid="group-admin-marker" aria-hidden="true">Admin grup</span>'
+            : "") +
+          '</div></div><div data-testid="cell-frame-secondary"><div role="gridcell"><span>' +
+          phone(index) +
+          '</span></div></div><div data-testid="participant-about">About +6287777777777</div></div></div></div>';
+        row
+          .querySelector(".name")
+          .addEventListener("scroll", () => metrics.decoyScrollEvents++);
+        stage.append(row);
+      }
+      list.removeAttribute("aria-busy");
+      metrics.renderedPositions = [...renderedPositions];
+    }
+    function handleScroll(owner) {
+      if (owner !== list) return;
+      metrics.scrollEvents++;
+      if (config.replace && !replaced && list.scrollTop >= totalHeight / 3) {
+        replaced = true;
+        metrics.replacements++;
+        makeList(list.scrollTop);
+        return;
+      }
+      if (pending !== null) clearTimeout(pending);
+      if (!config.delay) {
+        render(owner);
+        return;
+      }
+      list.setAttribute("aria-busy", "true");
+      // Real virtual lists can retain stale rows while loading the next window.
+      // aria-busy is the only immediate signal before the delayed DOM commit.
+      pending = setTimeout(() => {
+        pending = null;
+        metrics.delayedRenders++;
+        render(owner);
+      }, config.delay);
+    }
+    makeList();
+  </script>
+</html>

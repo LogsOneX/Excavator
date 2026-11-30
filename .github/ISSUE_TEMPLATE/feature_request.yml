@@ -1,0 +1,23 @@
+name: Usulan fitur
+description: Usulkan peningkatan berdasarkan kebutuhan penggunaan.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: Jelaskan kebutuhan dan kapan masalah ini muncul. Gunakan data contoh tanpa identitas anggota grup.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Perubahan yang diusulkan
+      description: Jelaskan perilaku yang diharapkan dan manfaatnya bagi pengguna.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatif atau konteks tambahan
+      description: Opsional. Sertakan pendekatan lain atau referensi yang membantu menjelaskan usulan.

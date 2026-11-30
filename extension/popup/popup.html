@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Excavator — Nomor Grup WhatsApp</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script defer src="../lib/phone.js"></script>
+    <script defer src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <header class="header">
+        <div class="brand-copy">
+          <h1>EXCAVATOR</h1>
+          <span class="local-badge">v1.8.0</span>
+        </div>
+        <button
+          id="toolsToggle"
+          class="icon-button"
+          type="button"
+          aria-label="Opsi dan alat"
+          aria-expanded="false"
+          aria-controls="toolsPanel"
+          title="Opsi dan alat"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 7h14M5 17h14M9 4v6M15 14v6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </header>
+
+      <section
+        id="toolsPanel"
+        class="tools-panel"
+        aria-label="Alat pemindaian"
+        hidden
+      >
+        <div class="tools-heading">
+          <h2>Opsi &amp; alat</h2>
+          <span>Kontrol tambahan</span>
+        </div>
+        <label class="country-label" for="countryCode"
+          ><span
+            >Kode negara<small
+              >Untuk nomor lokal tanpa awalan negara.</small
+            ></span
+          ><input
+            id="countryCode"
+            form="scanForm"
+            type="text"
+            value="62"
+            inputmode="numeric"
+            pattern="\+?[1-9][0-9]{0,3}"
+            maxlength="5"
+            aria-label="Kode negara untuk nomor lokal, misalnya 62 untuk Indonesia"
+            required
+        /></label>
+        <div class="tool-actions">
+          <button id="copyButton" class="tool-button" type="button" disabled>
+            Salin semua nomor<svg
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="7"
+                y="7"
+                width="9"
+                height="10"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M12 4H5a2 2 0 0 0-2 2v7"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="diagnosticsButton"
+            class="tool-button"
+            type="button"
+            disabled
+          >
+            Salin diagnosis<svg
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="m7 5-5 5 5 5m6-10 5 5-5 5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="clearButton"
+            class="tool-button destructive"
+            type="button"
+            disabled
+          >
+            Hapus hasil<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M3 5h14M8 3h4M5 5l1 12h8l1-12M8 8v6m4-6v6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <p class="tools-help">
+          Buka grup dan Info Grup, lalu tekan START. Gulir dan pembacaan Info
+          kontak berjalan otomatis.
+        </p>
+        <a
+          class="help-link"
+          href="https://web.whatsapp.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Buka WhatsApp Web <span aria-hidden="true">↗</span></a
+        >
+      </section>
+
+      <section class="scanner" aria-label="Kontrol pemindaian">
+        <div class="group-card">
+          <p id="groupName" class="group-name">NAMA GRUP</p>
+        </div>
+        <div class="stat-grid" aria-label="Ringkasan hasil pemindaian">
+          <div class="stat-card">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect
+                x="6"
+                y="2.5"
+                width="12"
+                height="19"
+                rx="3"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M10 5h4M11 18.5h2M9 9h.01M12 9h.01M15 9h.01M9 12h.01M12 12h.01M15 12h.01"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div><strong id="phoneCount">0</strong><span>Nomor</span></div>
+          </div>
+          <div class="stat-card">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="m12 3 7 3v5c0 4.2-3 7.5-7 10-4-2.5-7-5.8-7-10V6l7-3Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m9 11 2 2 4-4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div><strong id="adminCount">0</strong><span>Admin</span></div>
+          </div>
+          <div class="stat-card">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle
+                cx="9"
+                cy="8"
+                r="3"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div><strong id="memberCount">0</strong><span>Member</span></div>
+          </div>
+        </div>
+        <form id="scanForm" class="scan-actions" novalidate>
+          <button
+            id="startButton"
+            class="button primary"
+            type="submit"
+            disabled
+          >
+            START
+          </button>
+          <button id="stopButton" class="button stop" type="button" hidden>
+            STOP
+          </button>
+        </form>
+        <div class="progress-section">
+          <div
+            id="scanProgress"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Kemajuan pemindaian"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="progressFill" class="progress-fill"></span>
+          </div>
+          <div class="progress-caption">
+            <div class="connection">
+              <span id="connectionDot" class="dot"></span
+              ><span id="connectionLabel">Menghubungkan…</span>
+            </div>
+            <span id="progressText">Siap</span>
+          </div>
+          <p id="progressMeta" class="sr-only" hidden></p>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="resultsTitle">
+        <div class="results-heading">
+          <h2 id="resultsTitle">LOG</h2>
+          <span id="statusBadge" class="status-badge">Siap</span>
+        </div>
+        <div class="log-body">
+          <p
+            id="scanMessage"
+            class="scan-message"
+            role="status"
+            aria-live="polite"
+          >
+            Buka Info Grup, lalu tekan START.
+          </p>
+          <div
+            id="logEntries"
+            class="log-entries"
+            role="log"
+            aria-label="Aktivitas pemindaian"
+            aria-live="polite"
+            aria-atomic="false"
+          ></div>
+          <p
+            id="notice"
+            class="notice"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+          <label class="search"
+            ><svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle
+                cx="8.5"
+                cy="8.5"
+                r="5.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m13 13 4 4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              /></svg
+            ><span class="sr-only">Cari nama atau nomor</span
+            ><input
+              id="searchInput"
+              type="search"
+              placeholder="Cari nama atau nomor…"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <div class="sr-only">
+            <span id="resultCount">0</span> anggota
+            <p id="resultStats">0 nomor · 0 admin · 0 member</p>
+          </div>
+          <div id="emptyState" class="empty-state">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M8 4h11l5 5v19H8V4Z"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M19 4v6h5M12 16h8M12 20h6"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+            <p id="emptyTitle">Siap menggali nomor grup</p>
+            <span id="emptyDescription"
+              >Hasil pemindaian akan muncul di sini.</span
+            >
+          </div>
+          <div
+            id="tableContainer"
+            class="table-container"
+            hidden
+            tabindex="0"
+            aria-label="Daftar nomor hasil pemindaian"
+          >
+            <table>
+              <caption class="sr-only">
+                Hasil pembacaan nama, nomor WhatsApp, dan peran anggota
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">NAMA</th>
+                  <th scope="col">NOMOR WHATSAPP</th>
+                  <th scope="col">PERAN</th>
+                </tr>
+              </thead>
+              <tbody id="resultRows"></tbody>
+            </table>
+          </div>
+          <p id="resultMeta" class="result-meta" hidden></p>
+        </div>
+      </section>
+      <footer class="export-actions">
+        <button
+          id="csvButton"
+          class="button export"
+          type="button"
+          aria-label="Unduh hasil sebagai CSV"
+          disabled
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >UNDUH</button
+        ><button
+          id="txtButton"
+          class="button secondary"
+          type="button"
+          aria-label="Unduh hasil sebagai TXT"
+          disabled
+        >
+          TXT
+        </button>
+      </footer>
+    </main>
+  </body>
+</html>

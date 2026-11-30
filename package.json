@@ -1,0 +1,34 @@
+{
+  "name": "excavator-whatsapp-exporter",
+  "version": "1.8.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Ekstensi lokal untuk mengekspor nomor yang terlihat di daftar anggota grup WhatsApp Web.",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox --warnings-as-errors",
+    "validate": "npm run format:check && npm test && npm run build && npm run check && npm run lint:firefox",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:browser:75": "node scripts/browser-smoke.mjs --75",
+    "test:browser:large": "node scripts/browser-smoke.mjs --members=240 --preview",
+    "test:browser:diagnosis": "node scripts/browser-smoke.mjs --members=120 --preview --diagnosed-layout",
+    "test:browser:transition": "node scripts/browser-smoke.mjs --members=120 --preview --diagnosed-layout --unlabelled",
+    "test:browser:partial": "node scripts/browser-smoke.mjs --members=120 --preview --diagnosed-layout --stuck-expansion",
+    "test:browser:account-switch": "node scripts/browser-smoke.mjs --members=370 --preview --diagnosed-layout --unlabelled --outer-info --account-switch",
+    "test:browser:adaptive": "node scripts/adaptive-smoke.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "playwright": "1.65.1",
+    "prettier": "3.10.1",
+    "web-ext": "10.8.0"
+  }
+}

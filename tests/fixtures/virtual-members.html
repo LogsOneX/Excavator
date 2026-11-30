@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><title>WhatsApp — virtual members</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 16px sans-serif;
+      background: #eee;
+    }
+    #main {
+      width: 45%;
+      float: left;
+    }
+    header {
+      padding: 12px;
+    }
+    aside {
+      width: 460px;
+      background: white;
+      float: right;
+    }
+    .members {
+      height: 360px;
+      overflow-y: auto;
+    }
+    .stage {
+      position: relative;
+      height: 6750px;
+    }
+    .person {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 90px;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .avatar {
+      background: #ccc;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+    }
+    .identityline {
+      display: flex;
+      gap: 8px;
+    }
+    .name {
+      height: 24px;
+      width: 120px;
+      overflow-y: auto;
+      white-space: nowrap;
+    }
+    .name::after {
+      content: "";
+      display: block;
+      height: 40px;
+    }
+    .about {
+      font-size: 11px;
+      color: #666;
+    }
+    .badge {
+      font-size: 11px;
+    }
+  </style>
+  <div id="main">
+    <header>
+      <span title="Fixture Group 75" dir="auto">Fixture Group 75</span>
+    </header>
+    <div role="log">
+      <span data-pre-plain-text="message">+6289999999999</span>
+    </div>
+  </div>
+  <aside role="dialog" aria-label="Participants">
+    <header>
+      <h2>Participants</h2>
+      <div>75 members</div>
+    </header>
+    <div class="members" role="list"><div class="stage"></div></div>
+  </aside>
+  <script>
+    const list = document.querySelector(".members"),
+      stage = document.querySelector(".stage");
+    let total = window.__fixtureAccountSwitch
+      ? 12
+      : window.__fixtureMemberCount || 75;
+    const diagnosedLayout = window.__fixtureDiagnosedLayout;
+    const names = ["~404 not found", "~Alfhy", "~LT.THOMAS", "~M.Usamah"];
+    function diagnosedContents(i) {
+      if (window.__fixtureAccountSwitched) {
+        const phone = "+62 821-0000-" + String(i + 1).padStart(4, "0");
+        const admin = i < 4 || i % 15 === 0;
+        return `<div role="button"><div data-testid="cell-frame-container"><div class="avatar"></div><div role="gridcell"><div data-testid="cell-frame-title"><span dir="auto" title="${phone}">${phone}</span></div><div data-testid="cell-frame-primary-detail">${admin ? '<div data-testid="group-admin-marker">Admin grup</div>' : ""}</div></div></div></div>`;
+      }
+      const name = names[i] || "~Member " + (i + 1);
+      const phone = "+62 812-0000-" + String(i + 1).padStart(4, "0");
+      const admin = i < 3 || i % 15 === 0;
+      return `<div role="button"><div data-testid="cell-frame-container"><div class="avatar"><div><div><div></div></div></div></div><div><div role="gridcell"><div data-testid="cell-frame-title"><div class="name"><span dir="auto" title="${name}">${name}</span></div></div><div data-testid="cell-frame-primary-detail">${admin ? '<div data-testid="group-admin-marker" aria-hidden="true">Admin grup</div>' : ""}</div></div><div data-testid="cell-frame-secondary"><div><div>${i % 2 ? "Nomor WhatsApp" : ""}</div></div><div role="gridcell"><span>${phone}</span><span></span><span></span></div></div><div data-testid="participant-about">+6287777777777</div></div></div></div>`;
+    }
+    let fullList = document.querySelector("aside");
+    const groupTitle = document.querySelector("#main header span");
+    groupTitle.title = groupTitle.textContent = "Fixture Group " + total;
+    fullList.querySelector("header div").textContent = total + " members";
+    stage.style.height = total * 90 + "px";
+    window.__memberExpansionClicks = 0;
+    window.__mediaExpansionClicks = 0;
+    if (window.__fixturePreview) {
+      fullList.hidden = true;
+      fullList.removeAttribute("role");
+      fullList.dataset.testid = "drawer-right";
+      if (window.__fixtureUnlabelled) {
+        const replacement = document.createElement("div");
+        while (fullList.firstChild) replacement.append(fullList.firstChild);
+        fullList.replaceWith(replacement);
+        fullList = replacement;
+        fullList.hidden = true;
+        fullList.style.cssText =
+          "position:fixed;right:0;top:0;width:460px;background:white;z-index:2";
+        fullList.querySelector("h2").textContent = "Daftar lengkap";
+        fullList.querySelector("header div").remove();
+      }
+    }
+    function mountPreview() {
+      const outerInfo =
+        window.__fixtureOuterInfo && window.__fixtureAccountSwitched;
+      const previewCount = outerInfo ? 9 : 5;
+      fullList.hidden = true;
+      const preview = document.createElement("aside");
+      preview.className = "info-preview";
+      preview.setAttribute("role", "dialog");
+      preview.style.cssText =
+        "position:fixed;right:0;top:0;width:460px;background:white";
+      preview.innerHTML =
+        '<header>Info grup</header><section><h3>Media</h3><button class="media-all">Lihat semua</button></section><section class="preview-members"><h3>' +
+        total +
+        ' anggota</h3></section><button class="members-all">Lihat semua (' +
+        (total - previewCount) +
+        " lainnya)</button>";
+      const members = preview.querySelector(".preview-members");
+      members.dataset.testid = "drawer-right";
+      for (let i = 0; i < previewCount; i++) {
+        const row = document.createElement("div");
+        row.role = "listitem";
+        row.dataset.testid = "list-item-" + (i + 1);
+        row.innerHTML = diagnosedLayout
+          ? diagnosedContents(i)
+          : '<div role="button"><div data-testid="cell-frame-container"><div></div><div><span dir="auto" title="~Preview ' +
+            i +
+            '">~Preview ' +
+            i +
+            "</span></div></div></div>";
+        members.append(row);
+      }
+      if (outerInfo) {
+        // Match the reported SECTION plus the unrelated, taller Info scroller.
+        // The member footer mounts only after the surrounding Info is scrolled.
+        members.lastElementChild.querySelector(
+          '[data-testid="cell-frame-title"] span',
+        ).textContent = "Kontak tersimpan";
+        members.lastElementChild.querySelector(
+          '[data-testid="cell-frame-title"] span',
+        ).title = "Kontak tersimpan";
+        const scroller = document.createElement("div");
+        scroller.id = "outer-info-scroll";
+        scroller.style.cssText = "height:903px;overflow-y:auto";
+        const contents = document.createElement("div");
+        contents.style.cssText = "height:2338px;display:flow-root";
+        const footer = preview.querySelector(".members-all");
+        while (preview.children.length > 1)
+          contents.append(preview.children[1]);
+        footer.remove();
+        const exit = document.createElement("section");
+        exit.innerHTML = "<h3>Keluar dari grup</h3>";
+        exit.style.marginTop = "1200px";
+        contents.append(exit);
+        scroller.append(contents);
+        preview.append(scroller);
+        scroller.addEventListener("scroll", () => {
+          if (scroller.scrollTop >= 700 && !footer.isConnected) {
+            footer.innerHTML =
+              "<span>Lihat</span><span>semua</span><span> (" +
+              (total - previewCount) +
+              " lainnya)</span>";
+            members.after(footer);
+          }
+        });
+        // Keep a reference while the footer is deliberately detached.
+        preview.__memberFooter = footer;
+      }
+      preview.querySelector(".media-all").onclick = () => {
+        window.__mediaExpansionClicks++;
+      };
+      (
+        preview.__memberFooter || preview.querySelector(".members-all")
+      ).onclick = () => {
+        window.__memberExpansionClicks++;
+        if (window.__fixtureStuck) return;
+        preview.hidden = !window.__fixtureUnlabelled;
+        fullList.hidden = false;
+        if (window.__fixtureUnlabelled) {
+          document.querySelector("#main").setAttribute("aria-hidden", "true");
+          document.querySelector("#main").setAttribute("inert", "");
+        }
+      };
+      document.body.append(preview);
+    }
+    if (window.__fixturePreview) mountPreview();
+    window.__switchFixtureAccount = () => {
+      if (!window.__fixtureAccountSwitch)
+        throw new Error("Account switch fixture disabled");
+      window.__fixtureAccountSwitched = true;
+      total = window.__fixtureMemberCount;
+      document
+        .querySelectorAll(".info-preview")
+        .forEach((node) => node.remove());
+      document.querySelector("#main").removeAttribute("aria-hidden");
+      document.querySelector("#main").removeAttribute("inert");
+      groupTitle.title = groupTitle.textContent = "Fixture Group " + total;
+      window.__memberExpansionClicks = 0;
+      window.__mediaExpansionClicks = 0;
+      stage.style.height = total * 90 + "px";
+      list.scrollTop = 0;
+      render();
+      mountPreview();
+    };
+    function render() {
+      stage.replaceChildren();
+      const first = Math.min(total - 4, Math.floor(list.scrollTop / 90));
+      for (let i = first; i < first + 4; i++) {
+        const row = document.createElement("div");
+        row.className = "person";
+        row.style.top = i * 90 + "px";
+        if (diagnosedLayout) {
+          row.role = "listitem";
+          row.dataset.testid = "list-item-" + (i + 1);
+          row.innerHTML = diagnosedContents(i);
+          stage.append(row);
+          continue;
+        }
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        const info = document.createElement("div"),
+          line = document.createElement("div");
+        line.className = "identityline";
+        if (i % 2 === 0) line.dataset.testid = "cell-frame-primary";
+        const click = document.createElement("div");
+        click.role = "button";
+        click.className = "name";
+        const name = document.createElement("span");
+        name.dir = "auto";
+        name.title = name.textContent = names[i] || "~Member " + (i + 1);
+        click.append(name);
+        const phone = document.createElement("span");
+        phone.dir = "ltr";
+        phone.title = phone.textContent =
+          "+62 812-0000-" + String(i + 1).padStart(4, "0");
+        line.append(click, phone);
+        const about = document.createElement("div");
+        about.className = "about";
+        about.dataset.testid = "cell-frame-secondary";
+        about.textContent = "About: call +6287777777777";
+        info.append(line, about);
+        row.append(avatar, info);
+        if (i % 15 === 0) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "Admin grup";
+          (i % 2 === 0 ? line : row).append(badge);
+        }
+        stage.append(row);
+      }
+    }
+    list.addEventListener("scroll", render);
+    render();
+  </script>
+</html>
